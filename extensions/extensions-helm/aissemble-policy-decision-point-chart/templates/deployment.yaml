@@ -19,9 +19,9 @@ spec:
         app.kubernetes.io/instance: {{ .Values.app.name | default .Chart.Name }}
         app.kubernetes.io/name: {{ .Values.app.name | default .Chart.Name }}
     spec:
-      {{- with .Values.deployment.securityContext }}
+      {{- with .Values.deployment.podSecurityContext }}
       securityContext:
-        {{- toYaml . | nindent 12}}
+        {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ .Values.deployment.serviceAccountName }}
       {{- with .Values.deployment.imagePullSecrets }}
@@ -45,6 +45,10 @@ spec:
         - name: {{ .Values.app.name | default .Chart.Name }}
           image: {{ .Values.image.dockerRepo }}{{ .Values.image.name }}:{{ .Values.image.tag | default .Chart.AppVersion }}
           imagePullPolicy: {{ .Values.image.imagePullPolicy }}
+          {{- with .Values.deployment.containerSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.deployment.env }}
           env:
             {{- toYaml . | nindent 12 }}
@@ -65,12 +69,16 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          {{- with .Values.deployment.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.deployment.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- if .Values.deployment.command }}
           command: {{ .Values.deployment.command }}
           {{- end }}
       hostname: {{ .Values.hostname }}
       restartPolicy: {{ .Values.deployment.restartPolicy }}
-      {{- with .Values.deployment.securityContext }}
-      securityContext:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}

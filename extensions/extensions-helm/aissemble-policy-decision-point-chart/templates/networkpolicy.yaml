@@ -1,0 +1,50 @@
+{{- if .Values.networkPolicy.enabled }}
+# Network Policy for zero-trust segmentation of the Policy Decision Point.
+# Restricts ingress to only authorized service consumers and denies all
+# egress except DNS resolution, aligning with NIST 800-53 SC-7 and
+# DISA STIG V-242414 (container network segmentation).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.app.name | default .Chart.Name }}-netpol
+  labels:
+    app.kubernetes.io/instance: {{ .Values.app.name | default .Chart.Name }}
+    app.kubernetes.io/name: {{ .Values.app.name | default .Chart.Name }}
+    app.kubernetes.io/component: security
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Values.app.name | default .Chart.Name }}
+      app.kubernetes.io/name: {{ .Values.app.name | default .Chart.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        {{- if .Values.networkPolicy.allowedNamespaces }}
+        {{- range .Values.networkPolicy.allowedNamespaces }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+        {{- end }}
+        {{- else }}
+        # Default: allow ingress from same namespace only
+        - podSelector: {}
+        {{- end }}
+      ports:
+        {{- range .Values.service.spec.ports }}
+        - protocol: TCP
+          port: {{ .port }}
+        {{- end }}
+  egress:
+    # Allow DNS resolution (required for service discovery)
+    - to: []
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    {{- with .Values.networkPolicy.additionalEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}

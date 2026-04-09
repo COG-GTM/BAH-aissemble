@@ -25,3 +25,52 @@ deployment:
       protocol: TCP
   restartPolicy: Always
   imagePullSecrets: []
+  # STIG-compliant container security context (DISA STIG V-242400, V-242434)
+  # Enforces non-root execution, read-only filesystem, and drops all capabilities
+  containerSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+  # Pod-level security context
+  podSecurityContext:
+    fsGroup: 1000
+    runAsNonRoot: true
+  # Resource limits prevent noisy-neighbor issues in multi-tenant clusters
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  # Liveness and readiness probes for operational resilience
+  livenessProbe:
+    httpGet:
+      path: /q/health/live
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /q/health/ready
+      port: 8080
+    initialDelaySeconds: 15
+    periodSeconds: 5
+    failureThreshold: 3
+
+# Network Policy for zero-trust network segmentation (NIST 800-53 SC-7)
+networkPolicy:
+  enabled: true
+  # Restrict ingress to pods from these namespaces only.
+  # If empty, defaults to same-namespace ingress only.
+  allowedNamespaces: []
+  # Additional egress rules beyond DNS (e.g., allow calls to external auth providers)
+  additionalEgress: []
