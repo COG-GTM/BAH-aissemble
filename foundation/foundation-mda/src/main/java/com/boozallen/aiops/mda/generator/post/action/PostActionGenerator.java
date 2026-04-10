@@ -117,37 +117,21 @@ public class PostActionGenerator extends AbstractPythonGenerator {
     }
 
     private PostAction getPostActionDecorator(PostAction postAction) {
-        PostAction postActionDecorator;
-
         PostActionType postActionType = PostActionType.getPostActionType(postAction);
-        switch (postActionType) {
-        case MODEL_CONVERSION:
-            postActionDecorator = getModelConversionPostActionDecorator(postAction);
-            break;
-        case FREEFORM:
-        default:
-            postActionDecorator = postAction;
-            break;
-        }
-
-        return postActionDecorator;
+        return switch (postActionType) {
+            case MODEL_CONVERSION -> getModelConversionPostActionDecorator(postAction);
+            case FREEFORM -> postAction;
+            default -> postAction;
+        };
     }
 
     private PostAction getModelConversionPostActionDecorator(PostAction postAction) {
-        PostAction postActionDecorator;
-
         ModelConversionType modelConversionType = ModelConversionType.getModelConversionType(postAction);
-        switch (modelConversionType) {
-        case ONNX:
-            postActionDecorator = new OnnxModelConversionPostAction(postAction);
-            break;
-        case CUSTOM:
-        default:
-            postActionDecorator = new ModelConversionPostAction(postAction);
-            break;
-        }
-
-        return postActionDecorator;
+        return switch (modelConversionType) {
+            case ONNX -> new OnnxModelConversionPostAction(postAction);
+            case CUSTOM -> new ModelConversionPostAction(postAction);
+            default -> new ModelConversionPostAction(postAction);
+        };
     }
 
 }

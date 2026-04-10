@@ -37,22 +37,11 @@ public class LoggerDelegateImpl implements LoggerDelegate {
     @Override
     public void log(LogLevel level, String message) {
         switch (level) {
-        case TRACE:
-        case DEBUG:
-            logger.debug(message);
-            break;
-        case INFO:
-            logger.info(message);
-            break;
-        case WARN:
-            logger.warn(message);
-            break;
-        case ERROR:
-            logger.error(message);
-            break;
-        default:
-            logger.info(message);
-            break;
+            case TRACE, DEBUG -> logger.debug(message);
+            case INFO -> logger.info(message);
+            case WARN -> logger.warn(message);
+            case ERROR -> logger.error(message);
+            default -> logger.info(message);
         }
     }
 

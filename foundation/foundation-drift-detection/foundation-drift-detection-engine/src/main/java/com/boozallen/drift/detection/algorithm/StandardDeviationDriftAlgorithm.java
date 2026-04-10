@@ -63,7 +63,7 @@ public class StandardDeviationDriftAlgorithm extends AbstractDriftAlgorithm {
 
     private Double standardDeviation = null;
 
-    private Double zScore = new Double(DEFAULT_ZSCORE);
+    private Double zScore = Double.valueOf(DEFAULT_ZSCORE);
 
     private Double upperBound = null;
 
@@ -170,7 +170,7 @@ public class StandardDeviationDriftAlgorithm extends AbstractDriftAlgorithm {
             standardDeviation = getDoubleConfiguration(STANDARD_DEVIATION_CONFIGURATION);
             zScore = getDoubleConfiguration(ZSCORE_CONFIGURATION);
             if (zScore == null) {
-                zScore = new Double(DEFAULT_ZSCORE);
+                zScore = Double.valueOf(DEFAULT_ZSCORE);
             }
 
             // Calculate the bounds if we have a mean, standard deviation, and
@@ -200,11 +200,10 @@ public class StandardDeviationDriftAlgorithm extends AbstractDriftAlgorithm {
     protected double[] validateAndConvertControl(DriftData control) {
 
         // Make sure it's the type we're expecting
-        if (!(control instanceof DriftVariables)) {
+        if (!(control instanceof DriftVariables variables)) {
             throw new DriftDetectionException("Expected DriftVariables to be used for control calculation");
         }
 
-        DriftVariables variables = (DriftVariables) control;
         List list = variables.getVariables();
 
         // We need some data to use for the control
@@ -298,10 +297,9 @@ public class StandardDeviationDriftAlgorithm extends AbstractDriftAlgorithm {
 
         // Try converting it to a double
         Double doubleValue = null;
-        if (object instanceof Number) {
-            doubleValue = ((Number) object).doubleValue();
-        } else if (object instanceof String) {
-            String text = ((String) object);
+        if (object instanceof Number number) {
+            doubleValue = number.doubleValue();
+        } else if (object instanceof String text) {
             if (StringUtils.isNotBlank(text)) {
                 try {
                     doubleValue = Double.parseDouble(text);

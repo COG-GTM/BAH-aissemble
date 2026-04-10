@@ -69,10 +69,10 @@ public class YamlUtils {
             //If the file is empty or only contains comments, data will be null
             if (data == null) {
                 contents = Map.of();
-            } else if (data instanceof Map) {
+            } else if (data instanceof Map<?, ?> map) {
                 //noinspection unchecked
-                contents = (Map<String, Object>) data;
-            } else if (data instanceof List) {
+                contents = (Map<String, Object>) map;
+            } else if (data instanceof List<?>) {
                 contents = Map.of("items", data);
             } else {
                 throw new YAMLException("Unrecognized root data type [" + data.getClass().getName() + "] in file: " + file.getAbsolutePath());
@@ -133,7 +133,7 @@ public class YamlUtils {
         public boolean hasObject(String... path) {
             YamlObject obj = this;
             for (String key : path) {
-                if (!obj.containsKey(key) || !(obj.get(key) instanceof Map)) {
+                if (!obj.containsKey(key) || !(obj.get(key) instanceof Map<?, ?>)) {
                     return false;
                 }
                 obj = obj.getObject(key);
@@ -145,10 +145,10 @@ public class YamlUtils {
             YamlObject obj = this;
             for (String key : path) {
                 Object value = obj.get(key);
-                if (!(value instanceof Map)) {
+                if (!(value instanceof Map<?, ?> map)) {
                     throw new IllegalArgumentException(String.format("Value for [%s] is not of type Map: %s", key, value));
                 }
-                obj = new YamlObject((Map<String, Object>) value);
+                obj = new YamlObject((Map<String, Object>) map);
             }
             return obj;
         }
@@ -163,13 +163,13 @@ public class YamlUtils {
 
         public List<YamlObject> getListOfObjects(String... path) {
             List<?> list = getList(path);
-            if (list.stream().anyMatch(o -> !(o instanceof Map))) {
+            if (list.stream().anyMatch(o -> !(o instanceof Map<?, ?>))) {
                 throw new IllegalArgumentException("List contains non-map elements: " + list);
             }
             return list.stream()
                     .map(o -> (Map<String, Object>) o)
                     .map(YamlObject::new)
-                    .collect(Collectors.toList());
+                    .toList();
         }
 
         public List<String> getListOfStrings(String... path) {

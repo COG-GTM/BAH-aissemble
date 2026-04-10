@@ -59,8 +59,8 @@ public class PropertyRegenerationPolicyManager extends AbstractPolicyManager {
         if(policies != null) {
             for (Map.Entry<String, Policy> entry : policies.entrySet()) {
                 Policy value = entry.getValue();
-                if(value instanceof PropertyRegenerationPolicy) {
-                    propertyRegenerationPolicies.add((PropertyRegenerationPolicy) value);
+                if(value instanceof PropertyRegenerationPolicy regenerationPolicy) {
+                    propertyRegenerationPolicies.add(regenerationPolicy);
                 }
             }
         }
@@ -103,11 +103,9 @@ public class PropertyRegenerationPolicyManager extends AbstractPolicyManager {
     public void setAdditionalConfigurations(Policy policy, PolicyInput input) {
         
         // Make sure that the policy is the type we're expecting
-        if (policy instanceof DefaultPropertyRegenerationPolicy && input instanceof PropertyRegenerationPolicyInput) {
+        if (policy instanceof DefaultPropertyRegenerationPolicy regenerationPolicy && input instanceof PropertyRegenerationPolicyInput regenerationPolicyInput) {
             
             // Set the additional configurations
-            DefaultPropertyRegenerationPolicy regenerationPolicy = (DefaultPropertyRegenerationPolicy) policy;
-            PropertyRegenerationPolicyInput regenerationPolicyInput = (PropertyRegenerationPolicyInput) input;
 
             regenerationPolicy.setTargetPropertyKeys(convertTargetsToPropertyKeys(regenerationPolicyInput.getAnyTargets()));
             regenerationPolicy.setPropertyRegenerationRules(convertInputRulesToPropertyRegenerationRules(regenerationPolicyInput.getRules()));

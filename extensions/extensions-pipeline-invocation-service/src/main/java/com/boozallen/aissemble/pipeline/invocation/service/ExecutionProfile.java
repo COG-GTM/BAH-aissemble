@@ -20,9 +20,7 @@ package com.boozallen.aissemble.pipeline.invocation.service;
  * #L%
  */
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Specification of execution profiles, representing layering schemes for values files
@@ -39,7 +37,7 @@ public enum ExecutionProfile {
      * @param classifiers Ordered stream of zero to many [0,*) value classifiers to be included in this execution profile
      */
     ExecutionProfile(String... classifiers) {
-        this.layers = Arrays.stream(classifiers).collect(Collectors.toList());
+        this.layers = List.of(classifiers);
     }
 
     /**

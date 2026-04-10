@@ -59,11 +59,10 @@ public class PropertyKey {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof PropertyKey)) {
+        if (!(o instanceof PropertyKey propertyKey)) {
             return false;
         }
 
-        PropertyKey propertyKey = (PropertyKey) o;
         return Objects.equals(this.groupName, propertyKey.getGroupName()) &&
                 Objects.equals(this.propertyName, propertyKey.getPropertyName());
     }

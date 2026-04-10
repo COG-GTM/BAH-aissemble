@@ -73,13 +73,12 @@ public class Property {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof Property)) {
+        if (!(o instanceof Property property)) {
             return false;
         }
 
         // does not include value to enable check of erroneously indistinguisabe properties,
         // where two or more properties have identical groupName and name (but different values)
-        Property property = (Property) o;
         return Objects.equals(this.propertyKey, property.getPropertyKey());
     }
 
